@@ -68,16 +68,30 @@ function marcarFiltro() {
   }
 }
 
-// Cada tarjeta aparece cuando entra en la pantalla, una detrás de otra
-const observador = new IntersectionObserver((entradas) => {
-  entradas.filter((e) => e.isIntersecting).forEach(({ target }, orden) => {
-    target.style.animationDelay = `${orden * 90}ms`;
-    target.classList.replace("oculto", "entra");
-    // Al terminar se quita la clase para que funcione el efecto al pasar el mouse
-    target.addEventListener("animationend", () => target.classList.remove("entra"), { once: true });
-    observador.unobserve(target);
-  });
-}, { threshold: 0.1 });
+// Cada elemento aparece cuando entra en la pantalla, uno detrás de otro
+function crearObservador() {
+  const nuevo = new IntersectionObserver((entradas) => {
+    entradas.filter((e) => e.isIntersecting).forEach(({ target }, orden) => {
+      target.style.animationDelay = `${orden * 90}ms`;
+      target.classList.replace("oculto", "entra");
+      // Al terminar se quita la clase para que funcione el efecto al pasar el mouse
+      target.addEventListener("animationend", function terminar(e) {
+        if (e.target !== target) return; // ignora animaciones de lo que está adentro
+        target.classList.remove("entra");
+        target.removeEventListener("animationend", terminar);
+      });
+      nuevo.unobserve(target);
+    });
+  }, { threshold: 0.1 });
+  return nuevo;
+}
+const observador = crearObservador();          // tarjetas del catálogo
+const observadorSecciones = crearObservador(); // el resto de la página
+
+function revelar(elemento, quien = observadorSecciones) {
+  elemento.classList.add("oculto");
+  quien.observe(elemento);
+}
 
 // Quita tildes y mayúsculas para que "lampara" encuentre "Lámpara"
 const normalizar = (t) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
@@ -87,45 +101,146 @@ function pintarProductos(animar = true) {
   const busqueda = normalizar($("buscar").value.trim());
   const visibles = PRODUCTOS.filter((p) =>
     (categoriaActual === "Todos" || p.categoria === categoriaActual) &&
-    normalizar(p.nombre + " " + p.descripcion).includes(busqueda)
+    normalizar([p.nombre, p.descripcion, p.categoria, ...(p.specs || [])].join(" ")).includes(busqueda)
   );
+  const orden = $("orden").value;
+  if (orden) visibles.sort((a, b) => (orden === "menor" ? a.precio - b.precio : b.precio - a.precio));
+  $("cuantos").textContent = `${visibles.length} ${visibles.length === 1 ? "artículo" : "artículos"}`;
 
   $("rejilla").replaceChildren(...visibles.map((p) => {
     const tarjeta = crear("article", "producto");
-    const foto = crear("div", "foto");
-    if (p.imagen) {
-      const img = crear("img");
-      img.src = p.imagen;
-      img.alt = p.nombre;
-      img.loading = "lazy";
-      img.addEventListener("error", () => foto.replaceChildren(p.nombre.charAt(0)));
-      foto.append(img);
-    } else {
-      foto.append(p.nombre.charAt(0));
-    }
+    const foto = boton("", "foto", () => abrirFicha(p));
+    foto.setAttribute("aria-label", "Ver detalles de " + p.nombre);
+    foto.append(crearImagen(p), crear("span", "ver", "Ver detalles"));
     tarjeta.append(
       foto,
       crear("span", "categoria", p.categoria),
       crear("h3", "", p.nombre),
       crear("p", "descripcion", p.descripcion),
+      crearSpecs(p),
       crear("p", "precio", formato.format(p.precio)),
       botonAgregar(p.id),
     );
-    if (animar) {
-      tarjeta.classList.add("oculto");
-      observador.observe(tarjeta);
-    }
+    if (animar) revelar(tarjeta, observador);
     return tarjeta;
   }));
 
   $("sin-resultados").hidden = visibles.length > 0;
 }
 
+// La foto del artículo, o su dibujo si no tiene foto
+function crearImagen(p) {
+  if (!p.imagen) return crearIcono(p.icono);
+  const img = crear("img");
+  img.src = p.imagen;
+  img.alt = p.nombre;
+  img.loading = "lazy";
+  img.addEventListener("error", () => img.replaceWith(crearIcono(p.icono)));
+  return img;
+}
+
+function crearSpecs(p) {
+  const specs = crear("ul", "specs");
+  specs.append(...(p.specs || []).map((s) => crear("li", "", s)));
+  return specs;
+}
+
+// Categorías grandes: al tocar una se filtra el catálogo
+function pintarCategorias() {
+  const categorias = [...new Set(PRODUCTOS.map((p) => p.categoria))];
+  $("mosaico").replaceChildren(...categorias.map((c) => {
+    const grupo = PRODUCTOS.filter((p) => p.categoria === c);
+    const ficha = boton("", "mosaico-item", () => {
+      categoriaActual = c;
+      $("buscar").value = "";
+      marcarFiltro();
+      pintarProductos();
+      $("catalogo").scrollIntoView();
+    });
+    const texto = crear("span", "mosaico-texto");
+    texto.append(
+      crear("strong", "", c),
+      crear("small", "", `${grupo.length} ${grupo.length === 1 ? "artículo" : "artículos"} →`),
+    );
+    ficha.append(texto, crearIcono(grupo[0].icono));
+    revelar(ficha);
+    return ficha;
+  }));
+}
+
+// Artículo grande de la mitad de la página (se elige en productos.js)
+function pintarDestacado() {
+  const p = PRODUCTOS.find((x) => x.id === TIENDA.destacado);
+  if (!p) return; // sin destacado la sección queda escondida
+  const arte = crear("div", "destacado-arte");
+  arte.append(crearImagen(p));
+
+  const acciones = crear("div", "acciones");
+  acciones.append(botonAgregar(p.id), boton("Ver detalles", "boton boton-claro", () => abrirFicha(p)));
+
+  const texto = crear("div", "destacado-texto");
+  texto.append(
+    crear("p", "etiqueta", "// Destacado"),
+    crear("h2", "", p.nombre),
+    crear("p", "", p.descripcion),
+    crearSpecs(p),
+    crear("p", "precio", formato.format(p.precio)),
+    acciones,
+  );
+  $("destacado").replaceChildren(texto, arte);
+  $("destacado").hidden = false;
+  revelar($("destacado"));
+}
+
+// Ventana con los detalles de un artículo
+function abrirFicha(p) {
+  let cantidad = 1;
+  const arte = crear("div", "ficha-arte");
+  arte.append(crearImagen(p));
+
+  const numero = crear("span", "", cantidad);
+  numero.setAttribute("aria-live", "polite");
+  const cambiar = (paso) => {
+    cantidad = Math.max(1, cantidad + paso);
+    numero.textContent = cantidad;
+  };
+  const menos = boton("−", "boton boton-claro", () => cambiar(-1));
+  menos.setAttribute("aria-label", "Una unidad menos");
+  const mas = boton("+", "boton boton-claro", () => cambiar(1));
+  mas.setAttribute("aria-label", "Una unidad más");
+  const selector = crear("div", "cantidad");
+  selector.append(menos, numero, mas);
+
+  const compra = crear("div", "ficha-compra");
+  compra.append(selector, botonAgregar(p.id, () => cantidad));
+
+  const titulo = crear("h2", "", p.nombre);
+  titulo.id = "titulo-ficha";
+
+  const cerrar = boton("✕", "boton boton-claro cerrar-ficha", () => $("ficha").close());
+  cerrar.setAttribute("aria-label", "Cerrar");
+
+  const texto = crear("div", "ficha-texto");
+  texto.append(
+    crear("span", "categoria", p.categoria),
+    titulo,
+    crear("p", "descripcion", p.descripcion),
+    crearSpecs(p),
+    crear("p", "precio", formato.format(p.precio)),
+    compra,
+  );
+
+  const caja = crear("div", "ficha-caja");
+  caja.append(arte, texto, cerrar);
+  $("ficha").replaceChildren(caja);
+  $("ficha").showModal();
+}
+
 // Al agregar, el botón confirma por un momento y el carrito "salta"
-function botonAgregar(id) {
+function botonAgregar(id, cuantas = () => 1) {
   let espera;
   const b = boton("Agregar al carrito", "boton", () => {
-    cambiarCantidad(id, 1);
+    cambiarCantidad(id, cuantas());
     b.textContent = "Agregado ✓";
     clearTimeout(espera);
     espera = setTimeout(() => (b.textContent = "Agregar al carrito"), 900);
@@ -224,12 +339,37 @@ $("carrito").addEventListener("cancel", (e) => {
   e.preventDefault();
   cerrarCarrito();
 });
+// La ficha se cierra al hacer clic fuera de ella
+$("ficha").addEventListener("click", (e) => {
+  if (e.target === $("ficha")) $("ficha").close();
+});
+
+// Luz que sigue al mouse en la portada
+const portada = document.querySelector(".portada");
+portada.addEventListener("pointermove", (e) => {
+  const caja = portada.getBoundingClientRect();
+  portada.style.setProperty("--x", `${e.clientX - caja.left}px`);
+  portada.style.setProperty("--y", `${e.clientY - caja.top}px`);
+});
+
 // Al escribir no se anima, para que la lista no parpadee
 $("buscar").addEventListener("input", () => pintarProductos(false));
+$("orden").addEventListener("change", () => pintarProductos());
+
+// Cinta con las categorías. Se repite para que el movimiento no tenga cortes
+function pintarCinta() {
+  const categorias = [...new Set(PRODUCTOS.map((p) => p.categoria))];
+  const mitad = Array.from({ length: 4 }, () => categorias).flat();
+  $("cinta").replaceChildren(...[...mitad, ...mitad].map((c) => crear("span", "", c)));
+}
 
 document.title = TIENDA.nombre;
 $("marca").textContent = TIENDA.nombre;
 $("pie").textContent = `© ${new Date().getFullYear()} ${TIENDA.nombre}`;
+pintarCinta();
+pintarCategorias();
+pintarDestacado();
+document.querySelectorAll("[data-revelar]").forEach((el) => revelar(el));
 pintarFiltros();
 pintarProductos();
 pintarCarrito();

@@ -4,34 +4,122 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mi Tienda</title>
+  <meta name="description" content="Tienda de productos electrónicos. Haz tu pedido por WhatsApp.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
   <header class="barra">
-    <a class="marca" href="#" id="marca"></a>
+    <a class="marca" href="#"><span class="chip" aria-hidden="true"></span><span id="marca"></span></a>
+    <nav>
+      <a href="#categorias">Categorías</a>
+      <a href="#catalogo">Catálogo</a>
+      <a href="#como-comprar">Cómo comprar</a>
+      <a href="#preguntas">Preguntas</a>
+    </nav>
     <button type="button" class="boton" id="abrir-carrito">
-      Carrito (<span id="contador">0</span>)
+      Carrito <span class="globo" id="contador">0</span>
     </button>
   </header>
 
   <section class="portada">
-    <h1>Todo lo que vendo,<br>en un solo lugar.</h1>
-    <p>Elige tus artículos, agrégalos al carrito y haz tu pedido por WhatsApp.</p>
-    <a class="boton boton-claro" href="#catalogo">Ver artículos</a>
+    <div class="portada-texto">
+      <p class="etiqueta">// Tienda de electrónicos</p>
+      <h1>Tecnología<br><span>sin ruido.</span></h1>
+      <p>Audio, computación, relojes y accesorios. Elige, agrega al carrito y haz tu pedido por WhatsApp.</p>
+      <div class="acciones">
+        <a class="boton boton-claro" href="#catalogo">Ver catálogo →</a>
+        <a class="boton" href="#como-comprar">Cómo comprar</a>
+      </div>
+    </div>
+
+    <svg class="portada-arte" viewBox="0 0 400 400" aria-hidden="true">
+      <circle class="orbita" cx="200" cy="200" r="185"/>
+      <circle class="orbita lenta" cx="200" cy="200" r="140"/>
+      <g class="flota">
+        <path class="diadema" d="M105 225v-35a95 95 0 0 1 190 0v35"/>
+        <rect x="80" y="210" width="52" height="88" rx="24"/>
+        <rect x="268" y="210" width="52" height="88" rx="24"/>
+        <path class="onda" d="M168 254v14M184 238v46M200 222v78M216 238v46M232 254v14"/>
+      </g>
+    </svg>
   </section>
 
+  <div class="cinta" aria-hidden="true">
+    <div class="cinta-pista" id="cinta"></div>
+  </div>
+
+  <section class="categorias" id="categorias">
+    <div class="titulo-seccion" data-revelar>
+      <h2>Explora por categoría</h2>
+    </div>
+    <div class="mosaico" id="mosaico"></div>
+  </section>
+
+  <section class="destacado" id="destacado" hidden></section>
+
   <main id="catalogo">
+    <div class="titulo-seccion">
+      <h2>Catálogo</h2>
+      <p class="etiqueta" id="cuantos" aria-live="polite"></p>
+    </div>
     <div class="herramientas">
       <div class="filtros" id="filtros" role="group" aria-label="Categorías"></div>
-      <input type="search" id="buscar" placeholder="Buscar artículo…" aria-label="Buscar artículo">
+      <div class="controles">
+        <input type="search" id="buscar" placeholder="Buscar artículo…" aria-label="Buscar artículo">
+        <select id="orden" aria-label="Ordenar">
+          <option value="">Destacados</option>
+          <option value="menor">Menor precio</option>
+          <option value="mayor">Mayor precio</option>
+        </select>
+      </div>
     </div>
     <div class="rejilla" id="rejilla"></div>
     <p class="vacio" id="sin-resultados" hidden>No hay artículos que coincidan con tu búsqueda.</p>
   </main>
 
+  <section class="pasos" id="como-comprar">
+    <h2>Cómo comprar</h2>
+    <ol>
+      <li><span>01</span><h3>Elige</h3><p>Busca en el catálogo y filtra por categoría.</p></li>
+      <li><span>02</span><h3>Agrega</h3><p>Pon tus artículos en el carrito y revisa el total.</p></li>
+      <li><span>03</span><h3>Pide</h3><p>Envía tu pedido por WhatsApp y acordamos pago y entrega.</p></li>
+    </ol>
+  </section>
+
+  <section class="preguntas" id="preguntas">
+    <h2 data-revelar>Preguntas frecuentes</h2>
+    <div data-revelar>
+      <details name="pregunta">
+        <summary>¿Cómo hago un pedido?</summary>
+        <p>Agrega tus artículos al carrito, escribe tu nombre y dirección y toca “Pedir por WhatsApp”.</p>
+      </details>
+      <details name="pregunta">
+        <summary>¿Cómo pago?</summary>
+        <p>La página no cobra en línea. El pago se acuerda por WhatsApp al confirmar el pedido.</p>
+      </details>
+      <details name="pregunta">
+        <summary>¿Hacen envíos?</summary>
+        <p>Incluye tu dirección en el pedido y por WhatsApp confirmamos la entrega y su costo.</p>
+      </details>
+      <details name="pregunta">
+        <summary>¿Los artículos tienen garantía?</summary>
+        <p>Pregunta por la garantía de cada artículo antes de confirmar tu compra.</p>
+      </details>
+    </div>
+  </section>
+
   <footer>
-    <p id="pie"></p>
+    <p class="pie-grande" aria-hidden="true">Tecnología sin ruido.</p>
+    <div class="pie-linea">
+      <p id="pie"></p>
+      <a href="#">Volver arriba ↑</a>
+    </div>
   </footer>
+
+  <dialog id="ficha" aria-labelledby="titulo-ficha"></dialog>
 
   <dialog id="carrito" aria-labelledby="titulo-carrito">
     <div class="carrito-cabeza">
@@ -56,6 +144,7 @@
   </dialog>
 
   <script src="productos.js"></script>
+  <script src="iconos.js"></script>
   <script src="tienda.js"></script>
 </body>
 </html>
