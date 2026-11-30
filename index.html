@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi Tienda</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <a class="marca" href="#" id="marca"></a>
+    <button type="button" class="boton" id="abrir-carrito">
+      Carrito (<span id="contador">0</span>)
+    </button>
+  </header>
+
+  <section class="portada">
+    <h1>Todo lo que vendo,<br>en un solo lugar.</h1>
+    <p>Elige tus artículos, agrégalos al carrito y haz tu pedido por WhatsApp.</p>
+    <a class="boton boton-claro" href="#catalogo">Ver artículos</a>
+  </section>
+
+  <main id="catalogo">
+    <div class="herramientas">
+      <div class="filtros" id="filtros" role="group" aria-label="Categorías"></div>
+      <input type="search" id="buscar" placeholder="Buscar artículo…" aria-label="Buscar artículo">
+    </div>
+    <div class="rejilla" id="rejilla"></div>
+    <p class="vacio" id="sin-resultados" hidden>No hay artículos que coincidan con tu búsqueda.</p>
+  </main>
+
+  <footer>
+    <p id="pie"></p>
+  </footer>
+
+  <dialog id="carrito" aria-labelledby="titulo-carrito">
+    <div class="carrito-cabeza">
+      <h2 id="titulo-carrito">Tu carrito</h2>
+      <button type="button" class="boton boton-claro" id="cerrar-carrito">Cerrar</button>
+    </div>
+
+    <ul id="lista-carrito"></ul>
+    <p class="vacio" id="carrito-vacio">Tu carrito está vacío.</p>
+
+    <form id="pedido" hidden>
+      <p class="total"><span>Total</span><strong id="total"></strong></p>
+      <label>Tu nombre
+        <input name="nombre" required autocomplete="name">
+      </label>
+      <label>Dirección de entrega
+        <input name="direccion" required autocomplete="street-address">
+      </label>
+      <button type="submit" class="boton boton-ancho">Pedir por WhatsApp</button>
+      <p class="aviso" id="aviso" role="alert"></p>
+    </form>
+  </dialog>
+
+  <script src="productos.js"></script>
+  <script src="tienda.js"></script>
+</body>
+</html>
