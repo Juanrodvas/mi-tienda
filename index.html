@@ -27,7 +27,7 @@
   <section class="portada">
     <div class="portada-texto">
       <p class="etiqueta">// Tienda de electrónicos</p>
-      <h1>Tecnología<br><span>sin ruido.</span></h1>
+      <h1>Tecnología<br><span>a tu alcance.</span></h1>
       <p>Audio, computación, relojes y accesorios. Elige, agrega al carrito y haz tu pedido por WhatsApp.</p>
       <div class="acciones">
         <a class="boton boton-claro" href="#catalogo">Ver catálogo →</a>
@@ -36,14 +36,34 @@
     </div>
 
     <svg class="portada-arte" viewBox="0 0 400 400" aria-hidden="true">
-      <circle class="orbita" cx="200" cy="200" r="185"/>
-      <circle class="orbita lenta" cx="200" cy="200" r="140"/>
-      <g class="flota">
-        <path class="diadema" d="M105 225v-35a95 95 0 0 1 190 0v35"/>
-        <rect x="80" y="210" width="52" height="88" rx="24"/>
-        <rect x="268" y="210" width="52" height="88" rx="24"/>
-        <path class="onda" d="M168 254v14M184 238v46M200 222v78M216 238v46M232 254v14"/>
+      <defs>
+        <g id="pistas">
+          <path pathLength="100" d="M165 112V80L120 35"/>
+          <path pathLength="100" d="M200 112V30"/>
+          <path pathLength="100" d="M235 112V80L280 35"/>
+          <path pathLength="100" d="M288 165H320L365 120"/>
+          <path pathLength="100" d="M288 200H370"/>
+          <path pathLength="100" d="M288 235H320L365 280"/>
+          <path pathLength="100" d="M235 288V320L280 365"/>
+          <path pathLength="100" d="M200 288V370"/>
+          <path pathLength="100" d="M165 288V320L120 365"/>
+          <path pathLength="100" d="M112 235H80L35 280"/>
+          <path pathLength="100" d="M112 200H30"/>
+          <path pathLength="100" d="M112 165H80L35 120"/>
+        </g>
+      </defs>
+      <use href="#pistas" class="pista"/>
+      <use href="#pistas" class="senal"/>
+      <g class="nodos">
+        <circle cx="120" cy="35" r="6"/><circle cx="200" cy="30" r="6"/><circle cx="280" cy="35" r="6"/>
+        <circle cx="365" cy="120" r="6"/><circle cx="370" cy="200" r="6"/><circle cx="365" cy="280" r="6"/>
+        <circle cx="280" cy="365" r="6"/><circle cx="200" cy="370" r="6"/><circle cx="120" cy="365" r="6"/>
+        <circle cx="35" cy="280" r="6"/><circle cx="30" cy="200" r="6"/><circle cx="35" cy="120" r="6"/>
       </g>
+      <path class="patas" d="M165 130v-18M200 130v-18M235 130v-18M270 165h18M270 200h18M270 235h18M235 270v18M200 270v18M165 270v18M130 235h-18M130 200h-18M130 165h-18"/>
+      <rect x="130" y="130" width="140" height="140" rx="24"/>
+      <rect x="150" y="150" width="100" height="100" rx="12" class="borde-fino"/>
+      <rect x="176" y="176" width="48" height="48" rx="6" class="nucleo"/>
     </svg>
   </section>
 
@@ -112,7 +132,7 @@
   </section>
 
   <footer>
-    <p class="pie-grande" aria-hidden="true">Tecnología sin ruido.</p>
+    <p class="pie-grande" aria-hidden="true">Tecnología a tu alcance.</p>
     <div class="pie-linea">
       <p id="pie"></p>
       <a href="#">Volver arriba ↑</a>

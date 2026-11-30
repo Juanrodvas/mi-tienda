@@ -145,21 +145,21 @@ nav a:hover { background-size: 100% 1px; }
   stroke-width: 3;
   stroke-linecap: round;
 }
-.orbita {
-  stroke-width: 1;
-  stroke-dasharray: 3 11;
-  opacity: .6;
-  transform-origin: center;
-  animation: girar 50s linear infinite;
+/* Dibujo de la portada: un procesador con señales que salen de él */
+.pista { stroke-width: 1.5; opacity: .35; }
+.senal {
+  stroke-width: 3.5;
+  stroke-dasharray: 16 200;
+  stroke-dashoffset: 16;
+  animation: viajar 2.4s linear infinite;
 }
-.orbita.lenta { stroke-dasharray: 60 22; opacity: .3; animation: girar 35s linear infinite reverse; }
-.diadema { stroke-width: 12; }
-.flota rect { fill: var(--negro); }
-.flota { animation: flotar 5s ease-in-out infinite; }
-.onda {
-  stroke-width: 6;
-  transform-origin: 200px 261px;
-  animation: latir 1.6s ease-in-out infinite;
+.nodos { fill: var(--negro); stroke-width: 2; }
+.patas { stroke-width: 6; }
+.borde-fino { stroke-width: 1; stroke-dasharray: 4 6; }
+.nucleo {
+  fill: var(--blanco);
+  transform-origin: 200px 200px;
+  animation: pulso 2.4s ease-in-out infinite;
 }
 
 /* Cinta en movimiento */
@@ -498,7 +498,7 @@ details[open] p { animation: subir .35s ease; }
 /* Pie de página */
 .pie-grande {
   margin-bottom: 32px;
-  font: 700 clamp(30px, 7.4vw, 110px)/1 var(--titulos);
+  font: 700 clamp(26px, 6.4vw, 100px)/1 var(--titulos);
   letter-spacing: -.03em;
   color: transparent;
   -webkit-text-stroke: 1px #777;
@@ -554,9 +554,9 @@ details[open] p { animation: subir .35s ease; }
 @keyframes salir-panel { to { transform: translateX(100%); } }
 @keyframes aparecer { from { opacity: 0; } }
 @keyframes desaparecer { to { opacity: 0; } }
-@keyframes girar { to { transform: rotate(360deg); } }
+@keyframes viajar { to { stroke-dashoffset: -100; } }
 @keyframes flotar { 50% { transform: translateY(-14px); } }
-@keyframes latir { 50% { transform: scaleY(.45); } }
+@keyframes pulso { 50% { transform: scale(.7); } }
 @keyframes desfilar { to { transform: translateX(-50%); } }
 @keyframes rejilla-fondo { to { background-position: 44px 44px; } }
 
@@ -568,4 +568,5 @@ details[open] p { animation: subir .35s ease; }
     transition: none !important;
   }
   .oculto { opacity: 1; }
+  .senal { display: none; }
 }
