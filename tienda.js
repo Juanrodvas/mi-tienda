@@ -6,6 +6,9 @@ const formato = new Intl.NumberFormat("es-CO", {
   style: "currency", currency: TIENDA.moneda, maximumFractionDigits: 0,
 });
 
+// Preferencia del sistema "reducir movimiento"
+const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)");
+
 let categoriaActual = "Todos";
 let carrito = leerCarrito(); // { idProducto: cantidad }
 
@@ -45,21 +48,42 @@ function boton(texto, clase, alHacerClic) {
 function pintarFiltros() {
   const categorias = ["Todos", ...new Set(PRODUCTOS.map((p) => p.categoria))];
   $("filtros").replaceChildren(...categorias.map((c) => {
-    const activa = c === categoriaActual;
-    const b = boton(c, activa ? "boton" : "boton boton-claro", () => {
+    const b = boton(c, "boton", () => {
+      if (c === categoriaActual) return;
       categoriaActual = c;
-      pintarFiltros();
+      marcarFiltro();
       pintarProductos();
     });
-    b.setAttribute("aria-pressed", activa);
     return b;
   }));
+  marcarFiltro();
 }
+
+// Solo cambia el estilo de los botones (sin crearlos de nuevo) para que se vea la transición
+function marcarFiltro() {
+  for (const b of $("filtros").children) {
+    const activa = b.textContent === categoriaActual;
+    b.classList.toggle("boton-claro", !activa);
+    b.setAttribute("aria-pressed", activa);
+  }
+}
+
+// Cada tarjeta aparece cuando entra en la pantalla, una detrás de otra
+const observador = new IntersectionObserver((entradas) => {
+  entradas.filter((e) => e.isIntersecting).forEach(({ target }, orden) => {
+    target.style.animationDelay = `${orden * 90}ms`;
+    target.classList.replace("oculto", "entra");
+    // Al terminar se quita la clase para que funcione el efecto al pasar el mouse
+    target.addEventListener("animationend", () => target.classList.remove("entra"), { once: true });
+    observador.unobserve(target);
+  });
+}, { threshold: 0.1 });
 
 // Quita tildes y mayúsculas para que "lampara" encuentre "Lámpara"
 const normalizar = (t) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
-function pintarProductos() {
+function pintarProductos(animar = true) {
+  observador.disconnect();
   const busqueda = normalizar($("buscar").value.trim());
   const visibles = PRODUCTOS.filter((p) =>
     (categoriaActual === "Todos" || p.categoria === categoriaActual) &&
@@ -85,12 +109,45 @@ function pintarProductos() {
       crear("h3", "", p.nombre),
       crear("p", "descripcion", p.descripcion),
       crear("p", "precio", formato.format(p.precio)),
-      boton("Agregar al carrito", "boton", () => cambiarCantidad(p.id, 1)),
+      botonAgregar(p.id),
     );
+    if (animar) {
+      tarjeta.classList.add("oculto");
+      observador.observe(tarjeta);
+    }
     return tarjeta;
   }));
 
   $("sin-resultados").hidden = visibles.length > 0;
+}
+
+// Al agregar, el botón confirma por un momento y el carrito "salta"
+function botonAgregar(id) {
+  let espera;
+  const b = boton("Agregar al carrito", "boton", () => {
+    cambiarCantidad(id, 1);
+    b.textContent = "Agregado ✓";
+    clearTimeout(espera);
+    espera = setTimeout(() => (b.textContent = "Agregar al carrito"), 900);
+    if (!sinMovimiento.matches) {
+      $("abrir-carrito").animate(
+        [{ transform: "scale(1)" }, { transform: "scale(1.15)" }, { transform: "scale(1)" }],
+        { duration: 350, easing: "ease-out" },
+      );
+    }
+  });
+  return b;
+}
+
+// Espera a que termine la animación de salida antes de cerrar el carrito
+function cerrarCarrito() {
+  const panel = $("carrito");
+  if (!panel.open || panel.classList.contains("cerrando")) return;
+  panel.classList.add("cerrando");
+  Promise.allSettled(panel.getAnimations().map((a) => a.finished)).then(() => {
+    panel.close();
+    panel.classList.remove("cerrando");
+  });
 }
 
 function cambiarCantidad(id, cambio) {
@@ -157,12 +214,18 @@ $("pedido").addEventListener("submit", (evento) => {
 });
 
 $("abrir-carrito").addEventListener("click", () => $("carrito").showModal());
-$("cerrar-carrito").addEventListener("click", () => $("carrito").close());
+$("cerrar-carrito").addEventListener("click", cerrarCarrito);
 // Clic fuera del panel también lo cierra
 $("carrito").addEventListener("click", (e) => {
-  if (e.target === $("carrito") && e.offsetX < 0) $("carrito").close();
+  if (e.target === $("carrito") && e.offsetX < 0) cerrarCarrito();
 });
-$("buscar").addEventListener("input", pintarProductos);
+// Tecla Escape
+$("carrito").addEventListener("cancel", (e) => {
+  e.preventDefault();
+  cerrarCarrito();
+});
+// Al escribir no se anima, para que la lista no parpadee
+$("buscar").addEventListener("input", () => pintarProductos(false));
 
 document.title = TIENDA.nombre;
 $("marca").textContent = TIENDA.nombre;

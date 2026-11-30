@@ -28,8 +28,10 @@ body {
   font-size: 14px;
   text-decoration: none;
   cursor: pointer;
-  transition: background .2s, color .2s;
+  transition: background .3s, color .3s, transform .2s;
 }
+.boton:hover { transform: translateY(-2px); }
+.boton:active { transform: scale(.96); }
 .boton:hover { background: var(--blanco); color: var(--negro); }
 .boton-claro { background: var(--blanco); color: var(--negro); }
 .boton-claro:hover { background: var(--negro); color: var(--blanco); }
@@ -174,3 +176,55 @@ dialog::backdrop { background: rgba(0, 0, 0, .6); }
 .total { display: flex; justify-content: space-between; font-size: 20px; }
 .aviso:empty { display: none; }
 .aviso { border: 2px solid var(--negro); padding: 10px; font-size: 14px; }
+
+/* ===== Transiciones y animaciones ===== */
+
+/* La portada entra por partes */
+.portada > * { animation: subir .8s ease backwards; }
+.portada p { animation-delay: .15s; }
+.portada .boton { animation-delay: .3s; }
+
+/* Línea que crece bajo el nombre de la tienda */
+.marca {
+  background: linear-gradient(var(--negro), var(--negro)) left bottom / 0 2px no-repeat;
+  transition: background-size .3s;
+}
+.marca:hover { background-size: 100% 2px; }
+
+input { transition: box-shadow .25s; }
+input:focus { box-shadow: 4px 4px 0 var(--negro); }
+
+/* Tarjetas */
+.producto { transition: transform .3s; }
+.producto:hover { transform: translateY(-6px); }
+.producto.oculto { opacity: 0; }
+.producto.entra { animation: subir .6s ease backwards; }
+.foto { transition: background .35s, color .35s, box-shadow .35s; }
+.producto:hover .foto {
+  background: var(--negro);
+  color: var(--blanco);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, .2);
+}
+
+/* El carrito entra y sale deslizándose */
+#carrito[open] { animation: entrar-panel .35s ease; }
+#carrito[open]::backdrop { animation: aparecer .35s ease; }
+#carrito.cerrando { animation: salir-panel .25s ease forwards; }
+#carrito.cerrando::backdrop { animation: desaparecer .25s ease forwards; }
+.aviso { animation: subir .3s ease; }
+
+@keyframes subir { from { opacity: 0; transform: translateY(28px); } }
+@keyframes entrar-panel { from { transform: translateX(100%); } }
+@keyframes salir-panel { to { transform: translateX(100%); } }
+@keyframes aparecer { from { opacity: 0; } }
+@keyframes desaparecer { to { opacity: 0; } }
+
+/* Respeta a quien tiene activado "reducir movimiento" */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after, ::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+  .producto.oculto { opacity: 1; }
+}
